@@ -4,8 +4,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -42,5 +45,39 @@ class CreateSongFlowTest {
         // Step 5: Verify the Create Song screen is shown
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Create Song").assertIsDisplayed()
+    }
+
+    @Test
+    fun createTabFlowShowsCreateNewSongButton() {
+        // Step 1: Open AboutDialog
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("aboutButton").performClick()
+
+        // Step 2: Click "Create New Tab" in the AboutDialog
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Create New Tab").performClick()
+
+        // Step 3: Type a search query in CreateTabScreen's SearchBar and submit
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextInput("hfu8374fg")
+        composeRule.onNode(hasSetTextAction()).performImeAction()
+
+        // Step 4: Wait for "Song doesn't exist yet?" to appear
+        composeRule.waitUntil(timeoutMillis = 15000) {
+            composeRule.onAllNodesWithText("Song doesn't exist yet?").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Song doesn't exist yet?").assertIsDisplayed()
+
+        // Step 5: Wait 2s to let the overlay potentially reopen, then verify button is still visible
+        Thread.sleep(2000)
+        composeRule.onNodeWithText("Create a new song").assertIsDisplayed()
+        composeRule.onNodeWithText("Create a new song").performClick()
+
+        // Step 6: Verify the Create Song screen is shown
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Create Song").assertIsDisplayed()
+
+        // Wait 10s so the user can observe the final state
+        Thread.sleep(10000)
     }
 }
