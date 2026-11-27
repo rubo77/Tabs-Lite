@@ -159,3 +159,6 @@ fastlane/readme.md
 sentry.properties
 
 .devenv/
+
+# Android Test Results User Preferences
+.idea/androidTestResultsUserPreferences.xml
